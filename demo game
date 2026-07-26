@@ -1,0 +1,130 @@
+import sys
+
+def print_board(board):
+    """Prints the current state of the 3x3 grid."""
+    print("\n")
+    print(f" {board[0]} | {board[1]} | {board[2]} ")
+    print("---|---|---")
+    print(f" {board[3]} | {board[4]} | {board[5]} ")
+    print("---|---|---")
+    print(f" {board[6]} | {board[7]} | {board[8]} ")
+    print("\n")
+
+
+def check_winner(board, player):
+    """Checks rows, columns, and diagonals for a win condition."""
+    win_conditions = [, [3, 4, 5], [6, 7, 8],  # Rows, [1, 4, 7], [2, 5, 8],  # Columns, [2, 4, 6]              # Diagonals
+    ]
+    for condition in win_conditions:
+        if board[condition[0]] == board[condition[1]] == board[condition[2]] == player:
+            return True
+    return False
+
+
+def is_board_full(board):
+    """Returns True if there are no empty slots left on the board."""
+    return all(space in ["X", "O"] for space in board)
+
+
+def get_human_move(board):
+    """Gets and validates input from the human player."""
+    while True:
+        try:
+            move = int(input("Enter your move (1-9): ")) - 1
+            if move < 0 or move > 8:
+                print("Invalid input! Please enter a number between 1 and 9.")
+            elif board[move] in ["X", "O"]:
+                print("That spot is already taken! Pick another one.")
+            else:
+                return move
+        except ValueError:
+            print("Invalid input! Please enter a valid whole number.")
+
+
+def minimax(board, depth, is_maximizing):
+    """Evaluates all paths to find the perfect score for the computer."""
+    # Base cases for recursion
+    if check_winner(board, "O"):  # Computer wins
+        return 1
+    if check_winner(board, "X"):  # Human wins
+        return -1
+    if is_board_full(board):      # Tie
+        return 0
+
+    if is_maximizing:
+        best_score = -float('inf')
+        for i in range(9):
+            if board[i] not in ["X", "O"]:
+                saved_val = board[i]
+                board[i] = "O"
+                score = minimax(board, depth + 1, False)
+                board[i] = saved_val
+                best_score = max(score, best_score)
+        return best_score
+    else:
+        best_score = float('inf')
+        for i in range(9):
+            if board[i] not in ["X", "O"]:
+                saved_val = board[i]
+                board[i] = "X"
+                score = minimax(board, depth + 1, True)
+                board[i] = saved_val
+                best_score = min(score, best_score)
+        return best_score
+
+
+def get_computer_move(board):
+    """Runs minimax on all empty spaces to select the absolute best move."""
+    best_score = -float('inf')
+    best_move = None
+    
+    for i in range(9):
+        if board[i] not in ["X", "O"]:
+            saved_val = board[i]
+            board[i] = "O"
+            score = minimax(board, i, False)
+            board[i] = saved_val
+            if score > best_score:
+                best_score = score
+                best_move = i
+    return best_move
+
+
+def play_game():
+    """Main function containing the game loop."""
+    # Cells 1-9 correspond to array indices 0-8
+    board = [str(i) for i in range(1, 10)]
+    
+    print("--- Welcome to Tic-Tac-Toe vs Unbeatable AI ---")
+    print("You are 'X' (Goes first) | Computer is 'O'")
+    print_board(board)
+
+    while True:
+        # --- Human Turn ---
+        human_move = get_human_move(board)
+        board[human_move] = "X"
+        print_board(board)
+        
+        if check_winner(board, "X"):
+            print("🎉 Amazing! You beat the unbeatable AI!")
+            break
+        if is_board_full(board):
+            print("🤝 It's a tie game!")
+            break
+
+        # --- Computer Turn ---
+        print("Computer ('O') is thinking...")
+        comp_move = get_computer_move(board)
+        board[comp_move] = "O"
+        print_board(board)
+        
+        if check_winner(board, "O"):
+            print("🤖 Computer wins! Better luck next time.")
+            break
+        if is_board_full(board):
+            print("🤝 It's a tie game!")
+            break
+
+
+if __name__ == "__main__":
+    play_game()
